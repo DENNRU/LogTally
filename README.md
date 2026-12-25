@@ -1,15 +1,27 @@
 # LogTally
 
-LogTally is a C++17 command-line tool for a single log file. It reads one
-line at a time, counts records by severity, reports malformed lines and
-ranks errors by exact message text. It uses only the C++ standard library.
+LogTally is a C++17 command-line log analyzer. It reads a single file line
+by line and shows which errors occur most often. It uses only the C++
+standard library.
 
-## Build and run
+## Features
+
+- Count INFO, WARN and ERROR records and report skipped lines separately.
+- Group errors by exact message text and rank the top N by frequency.
+- Break ties consistently using the message's byte order.
+- Run automated checks with CTest on Linux and Windows.
+
+## Quick start
 
 Install a C++17 compiler, CMake 3.16 or newer and a build tool. See
 [requirements.txt](requirements.txt) for the tool list. Run the commands
 from the repository root. Use a fresh build directory when changing compilers
 or generators.
+
+```sh
+git clone https://github.com/DENNRU/LogTally.git
+cd LogTally
+```
 
 ### Linux with GCC or Clang
 
