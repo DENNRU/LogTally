@@ -1,0 +1,8 @@
+2026-01-02T03:04:00 INFO Started
+2026-01-02T03:04:01 ERROR Timeout
+2026-01-02T03:04:02 WARN Retrying
+2026-01-02T03:04:03 ERROR Connection refused
+2026-01-02T03:04:04 ERROR Timeout
+2026-01-02T03:04:05 ERROR Disk full
+2026-01-02T03:04:06 ERROR Connection refused
+invalid record

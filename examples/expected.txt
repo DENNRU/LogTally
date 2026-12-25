@@ -1,0 +1,7 @@
+INFO: 1
+WARN: 1
+ERROR: 5
+Invalid: 1
+Top errors:
+2 Connection refused
+2 Timeout
