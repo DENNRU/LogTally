@@ -79,19 +79,33 @@ void printSummary(const Summary& summary, std::ostream& output, std::size_t limi
               << "Invalid: " << summary.invalid << '\n'
               << "Top errors:\n";
 
-    std::vector<std::map<std::string, std::size_t>::const_iterator> ranked;
-    ranked.reserve(summary.messages.size());
-    for (auto it = summary.messages.begin(); it != summary.messages.end(); ++it)
-        ranked.push_back(it);
+    if (limit == 0)
+        return;
 
-    const auto end = ranked.begin() + std::min(limit, ranked.size());
-    std::partial_sort(ranked.begin(), end, ranked.end(), [](auto left, auto right) {
+    const auto better = [](auto left, auto right) {
         if (left->second != right->second)
             return left->second > right->second;
         return left->first < right->first;
-    });
-    for (auto it = ranked.begin(); it != end; ++it)
-        output << (*it)->second << ' ' << (*it)->first << '\n';
+    };
+
+    std::vector<std::map<std::string, std::size_t>::const_iterator> ranked;
+    ranked.reserve(std::min(limit, summary.messages.size()));
+    for (auto it = summary.messages.begin(); it != summary.messages.end(); ++it)
+    {
+        if (ranked.size() == limit)
+        {
+            if (!better(it, ranked.front()))
+                continue;
+            std::pop_heap(ranked.begin(), ranked.end(), better);
+            ranked.pop_back();
+        }
+        ranked.push_back(it);
+        std::push_heap(ranked.begin(), ranked.end(), better);
+    }
+
+    std::sort_heap(ranked.begin(), ranked.end(), better);
+    for (auto it : ranked)
+        output << it->second << ' ' << it->first << '\n';
 }
 
 bool analyze(std::istream& input, std::ostream& output, std::size_t limit)
