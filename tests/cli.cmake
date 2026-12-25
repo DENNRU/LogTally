@@ -25,6 +25,15 @@ file(WRITE "${input}"
     "2026-01-02T03:04:05 ERROR Gamma\n"
 )
 check_summary(replace_lowest "${input}" "INFO: 0\nWARN: 0\nERROR: 4\nInvalid: 0\nTop errors:\n2 Gamma\n1 Alpha\n" 2)
+check_summary(oversized_limit "${input}" "INFO: 0\nWARN: 0\nERROR: 4\nInvalid: 0\nTop errors:\n2 Gamma\n1 Alpha\n1 Beta\n" 100)
+
+file(WRITE "${input}"
+    "2026-01-02T03:04:05 ERROR Zebra\n"
+    "2026-01-02T03:04:05 ERROR Beta\n"
+    "2026-01-02T03:04:05 ERROR Alpha\n"
+    "2026-01-02T03:04:05 ERROR Gamma\n"
+)
+check_summary(tied_cutoff "${input}" "INFO: 0\nWARN: 0\nERROR: 4\nInvalid: 0\nTop errors:\n1 Alpha\n1 Beta\n" 2)
 
 configure_file("${sample}" "${input}" @ONLY NEWLINE_STYLE CRLF)
 check_summary(crlf "${input}" "${expected}" 2)
