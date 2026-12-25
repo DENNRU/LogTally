@@ -1,9 +1,10 @@
 #include "analyzer.hpp"
 
 #include <algorithm>
+#include <functional>
 #include <istream>
-#include <ostream>
 #include <map>
+#include <ostream>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -14,7 +15,7 @@ struct Summary
     std::size_t warn = 0;
     std::size_t error = 0;
     std::size_t invalid = 0;
-    std::map<std::string, std::size_t> messages;
+    std::map<std::string, std::size_t, std::less<>> messages;
 };
 
 bool validTimestamp(std::string_view value)
@@ -65,7 +66,12 @@ void countLine(Summary& summary, const std::string& line)
     else if (level == "ERROR")
     {
         ++summary.error;
-        ++summary.messages[line.substr(separator + 1)];
+        const auto message = std::string_view(line).substr(separator + 1);
+        const auto group = summary.messages.lower_bound(message);
+        if (group == summary.messages.end() || group->first != message)
+            summary.messages.emplace_hint(group, message, 1);
+        else
+            ++group->second;
     }
     else
         ++summary.invalid;
@@ -88,7 +94,7 @@ void printSummary(const Summary& summary, std::ostream& output, std::size_t limi
         return left->first < right->first;
     };
 
-    std::vector<std::map<std::string, std::size_t>::const_iterator> ranked;
+    std::vector<decltype(summary.messages.cbegin())> ranked;
     ranked.reserve(std::min(limit, summary.messages.size()));
     for (auto it = summary.messages.begin(); it != summary.messages.end(); ++it)
     {
