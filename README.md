@@ -62,6 +62,20 @@ The error ranking uses descending frequency and then ascending byte order
 of the message. The [sample](examples/sample.log) has this
 [expected summary](examples/expected.txt) for a limit of 2.
 
+```text
+INFO: 1
+WARN: 1
+ERROR: 5
+Invalid: 1
+Top errors:
+2 Connection refused
+2 Timeout
+```
+
+The sample has three distinct errors. Both displayed messages occur twice,
+so alphabetical order puts `Connection refused` first. The limit excludes
+the single `Disk full` record from the ranking.
+
 ## Memory and performance
 
 LogTally reads one line at a time. It keeps a count for each distinct error
@@ -84,6 +98,9 @@ After one warm-up, five runs took 0.688, 0.673, 0.678, 0.661 and 0.661 seconds.
 The file cache was left in place between runs.
 
 ### Effect of unique error counts
+
+These measurements used commit `9c566f4`, before the change to look up
+repeated messages without allocating a temporary string.
 
 On the same machine and toolchain, each input contained 1,000,000 ERROR
 records (52,000,000 bytes). The same block of messages was repeated to
