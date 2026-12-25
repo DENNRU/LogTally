@@ -23,36 +23,56 @@ git clone https://github.com/DENNRU/LogTally.git
 cd LogTally
 ```
 
-### Linux with GCC or Clang
+**Linux with GCC or Clang**
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
-ctest --test-dir build --output-on-failure
 ./build/logtally examples/sample.log 2
 ```
 
-### Windows with Visual Studio
+**Windows with Visual Studio**
 
 Install the **Desktop development with C++** workload and run in PowerShell.
 
 ```powershell
 cmake -S . -B build
 cmake --build build --config Release
-ctest --test-dir build -C Release --output-on-failure
 .\build\Release\logtally.exe examples/sample.log 2
 ```
 
-### Windows with Ninja
+**Windows with Ninja**
 
 Use a PowerShell session with Ninja and a C++ compiler on PATH.
 
 ```powershell
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build
-ctest --test-dir build --output-on-failure
 .\build\logtally.exe examples/sample.log 2
 ```
+
+## Architecture
+
+The CLI validates the arguments and opens the file. The analyzer reads the
+stream one line at a time, validates each record and counts exact error
+messages in an ordered map. After a successful read, a bounded heap selects
+the top N messages for the summary.
+
+| Path | Responsibility |
+| --- | --- |
+| `src/main.cpp` | CLI arguments, file opening and diagnostics |
+| `src/analyzer.cpp`, `src/analyzer.hpp` | Stream parsing, counts and ranking |
+| `examples/` | Synthetic input and expected output |
+| `docs/benchmarks.md` | Performance measurements and methodology |
+| `tests/` | CLI and stream failure checks |
+| `CMakeLists.txt` | Build and CTest configuration |
+| `.github/workflows/build.yml` | Linux and Windows CI |
+
+Memory grows with the number and length of distinct error messages and the
+longest input line. Ranking keeps at most N references, but every distinct
+error still needs a counter. See [benchmarks](docs/benchmarks.md) for file
+sizes, timings, peak memory and measurement conditions.
+
 
 ## Usage
 
@@ -85,7 +105,14 @@ toward message identity.
 LF and CRLF are accepted. The last line can omit its terminator. A final
 carriage return without a line feed is part of the message.
 
-## Verify the result
+## Tests
+
+Run CTest after building. Use the command for your generator.
+
+| Generator | Command |
+| --- | --- |
+| Make or Ninja | `ctest --test-dir build --output-on-failure` |
+| Visual Studio | `ctest --test-dir build -C Release --output-on-failure` |
 
 The [sample](examples/sample.log) with N set to 2 should match
 [expected.txt](examples/expected.txt) line for line.
@@ -104,20 +131,4 @@ Try N set to 1 to see only `Connection refused`, or omit N to include
 `Disk full`. CTest covers the sample, empty files, CRLF, malformed records,
 ranking, argument errors, missing paths and a simulated read failure.
 
-## Project layout
-
-| Path | Purpose |
-| --- | --- |
-| `src/main.cpp` | CLI arguments, file opening and diagnostics |
-| `src/analyzer.cpp`, `src/analyzer.hpp` | Stream parsing, counts and ranking |
-| `examples/` | Synthetic input and expected output |
-| `tests/` | CLI and stream failure checks |
-| `CMakeLists.txt` | Build and CTest configuration |
-| `.github/workflows/build.yml` | Linux and Windows CI |
-
-## Memory and performance
-
-Memory grows with the number and length of distinct error messages and the
-longest input line. Ranking keeps at most N references, but every distinct
-error still needs a counter. See [benchmarks](docs/benchmarks.md) for file
-sizes, timings, peak memory and measurement conditions.
+GitHub Actions builds the project and runs CTest on Linux and Windows.
