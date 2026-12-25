@@ -10,6 +10,7 @@ Building requires CMake 3.16 or later and a C++17 compiler.
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
 ./build/logtally examples/sample.log 2
 ```
 
