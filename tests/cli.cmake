@@ -21,6 +21,12 @@ set(input "${CMAKE_CURRENT_BINARY_DIR}/test input.log")
 configure_file("${sample}" "${input}" @ONLY NEWLINE_STYLE CRLF)
 check_summary(crlf "${input}" "${expected}" 2)
 
+file(WRITE "${input}"
+    "2026-01-02T03:04:05 ERROR Timeout\n"
+    "2026-01-02T03:04:06 ERROR Timeout\r"
+)
+check_summary(final_cr "${input}" "INFO: 0\nWARN: 0\nERROR: 2\nInvalid: 0\nTop errors:\n1 Timeout\n" 1)
+
 file(WRITE "${input}" "")
 check_summary(empty "${input}" "INFO: 0\nWARN: 0\nERROR: 0\nInvalid: 0\nTop errors:\n")
 

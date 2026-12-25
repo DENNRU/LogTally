@@ -100,7 +100,7 @@ bool analyze(std::istream& input, std::ostream& output, std::size_t limit)
     std::string line;
     while (std::getline(input, line))
     {
-        if (!line.empty() && line.back() == '\r')
+        if (!input.eof() && !line.empty() && line.back() == '\r')
             line.pop_back();
         countLine(summary, line);
     }
