@@ -1,7 +1,9 @@
+#include <algorithm>
 #include <iostream>
 #include <map>
 #include <string>
 #include <string_view>
+#include <vector>
 
 struct Summary
 {
@@ -66,7 +68,38 @@ void countLine(Summary& summary, const std::string& line)
         ++summary.invalid;
 }
 
+void printSummary(const Summary& summary, std::size_t limit)
+{
+    std::cout << "INFO: " << summary.info << '\n'
+              << "WARN: " << summary.warn << '\n'
+              << "ERROR: " << summary.error << '\n'
+              << "Invalid: " << summary.invalid << '\n'
+              << "Top errors:\n";
+
+    std::vector<std::map<std::string, std::size_t>::const_iterator> ranked;
+    ranked.reserve(summary.messages.size());
+    for (auto it = summary.messages.begin(); it != summary.messages.end(); ++it)
+        ranked.push_back(it);
+
+    const auto end = ranked.begin() + std::min(limit, ranked.size());
+    std::partial_sort(ranked.begin(), end, ranked.end(), [](auto left, auto right) {
+        if (left->second != right->second)
+            return left->second > right->second;
+        return left->first < right->first;
+    });
+    for (auto it = ranked.begin(); it != end; ++it)
+        std::cout << (*it)->second << ' ' << (*it)->first << '\n';
+}
+
 int main()
 {
-    std::cout << "LogTally\n";
+    Summary summary;
+    std::string line;
+    while (std::getline(std::cin, line))
+    {
+        if (!line.empty() && line.back() == '\r')
+            line.pop_back();
+        countLine(summary, line);
+    }
+    printSummary(summary, 2);
 }
