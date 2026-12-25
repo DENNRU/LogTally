@@ -18,6 +18,14 @@ check_summary(default_limit "${sample}" "${expected}1 Disk full\n")
 check_summary(zero_limit "${sample}" "INFO: 1\nWARN: 1\nERROR: 5\nInvalid: 1\nTop errors:\n" 0)
 
 set(input "${CMAKE_CURRENT_BINARY_DIR}/test input.log")
+file(WRITE "${input}"
+    "2026-01-02T03:04:05 ERROR Alpha\n"
+    "2026-01-02T03:04:05 ERROR Beta\n"
+    "2026-01-02T03:04:05 ERROR Gamma\n"
+    "2026-01-02T03:04:05 ERROR Gamma\n"
+)
+check_summary(replace_lowest "${input}" "INFO: 0\nWARN: 0\nERROR: 4\nInvalid: 0\nTop errors:\n2 Gamma\n1 Alpha\n" 2)
+
 configure_file("${sample}" "${input}" @ONLY NEWLINE_STYLE CRLF)
 check_summary(crlf "${input}" "${expected}" 2)
 
