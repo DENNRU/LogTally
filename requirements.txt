@@ -1,0 +1,5 @@
+# LogTally has no Python packages or third-party libraries.
+# Install the native build tools separately:
+# - A C++17 compiler and its standard library (GCC, Clang or MSVC)
+# - CMake 3.16 or newer, including CTest
+# - A build tool such as Make, Ninja or MSBuild
