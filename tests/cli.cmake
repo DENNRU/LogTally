@@ -33,3 +33,22 @@ file(WRITE "${input}"
     "2024-02-29T00:00:00 ERROR Timeout"
 )
 check_summary(malformed "${input}" "INFO: 0\nWARN: 0\nERROR: 2\nInvalid: 5\nTop errors:\n1 Timeout\n1 Timeout \n")
+
+function(check_failure code prefix)
+    execute_process(
+        COMMAND "${LOGTALLY}" ${ARGN}
+        RESULT_VARIABLE status
+        OUTPUT_VARIABLE output
+        ERROR_VARIABLE diagnostic
+    )
+    if(NOT status EQUAL code OR NOT output STREQUAL "" OR NOT diagnostic MATCHES "^${prefix}")
+        message(FATAL_ERROR "Expected exit ${code} and ${prefix}, got ${status}\n${output}\n${diagnostic}")
+    endif()
+endfunction()
+
+check_failure(1 "Cannot open file:" "${input}.missing")
+check_failure(2 "Usage:")
+check_failure(2 "Usage:" "${sample}" 1 2)
+foreach(limit IN ITEMS -1 1x 999999999999999999999999)
+    check_failure(2 "N must be" "${sample}" "${limit}")
+endforeach()
